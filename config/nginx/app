@@ -18,7 +18,6 @@ server {
     server_name     reaction.pics;
 
     include snippets/ssl.conf;
-    resolver 127.0.0.1 [::1];
 
     rewrite         ^ https://www.reaction.pics$request_uri;
 }
@@ -36,7 +35,6 @@ server {
 
     include snippets/ssl.conf;
     include snippets/gzip.conf;
-    resolver 127.0.0.1 [::1];
 
     location / {
         include          snippets/headers.conf;
