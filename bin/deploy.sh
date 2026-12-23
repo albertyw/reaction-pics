@@ -32,9 +32,16 @@ docker network inspect "$NETWORK" &>/dev/null ||
 # Start container
 docker stop "$CONTAINER" || true
 docker container rm "$CONTAINER" || true
+# Everything the container writes goes to the bind mounts, which the deploy user
+# owns (hence DAC_OVERRIDE), or to the tmpfs mounts.
 docker run \
     --detach \
     --restart=always \
+    --security-opt=no-new-privileges \
+    --cap-drop=ALL \
+    --cap-add=DAC_OVERRIDE \
+    --read-only \
+    --tmpfs=/tmp \
     --publish="127.0.0.1:$PORT:$PORT" \
     --network="$NETWORK" \
     --mount type=bind,source="$(pwd)"/logs/app,target=/root/logs/app \
