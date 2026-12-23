@@ -66,6 +66,15 @@ function getQuery() {
   return query;
 }
 
+function createElement(tag, attributes, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, value);
+  }
+  element.append(...children);
+  return element;
+}
+
 function setResults(html) {
   document.getElementById('results').innerHTML = html;
 }
@@ -94,13 +103,14 @@ function updateResults(query, offset) {
 // updateResults = varsnap(updateResults);
 
 function saveQuery(query, data) {
-  let dataHTML = '';
-  dataHTML += '<input type="hidden" id="query" value="' + query + '">';
-  dataHTML += '<input type="hidden" id="paginateCount" value="' + data.data.length + '">';
-  dataHTML += '<input type="hidden" id="offset" value="' + data.offset + '">';
-  dataHTML += '<input type="hidden" id="totalResults" value="' + data.totalResults + '">';
-  document.getElementById('data').innerHTML = dataHTML;
-  return dataHTML;
+  const dataElement = document.getElementById('data');
+  dataElement.replaceChildren(
+    createElement('input', {type: 'hidden', id: 'query', value: query}),
+    createElement('input', {type: 'hidden', id: 'paginateCount', value: data.data.length}),
+    createElement('input', {type: 'hidden', id: 'offset', value: data.offset}),
+    createElement('input', {type: 'hidden', id: 'totalResults', value: data.totalResults}),
+  );
+  return dataElement.innerHTML;
 }
 saveQuery = varsnap(saveQuery); // eslint-disable-line no-func-assign
 
@@ -127,9 +137,9 @@ function addResults(data) {
     resultHTML += addResult(post);
   }
   if (data.data.length + data.offset < data.totalResults) {
-    resultHTML += '<a class="btn btn-primary" href="#" id="paginateNext">';
-    resultHTML += 'Next Page <span class="glyphicon glyphicon-menu-right" aria-hidden="true"></span>';
-    resultHTML += '</a>';
+    const arrow = createElement('span', {class: 'glyphicon glyphicon-menu-right', 'aria-hidden': 'true'});
+    const next = createElement('a', {class: 'btn btn-primary', href: '#', id: 'paginateNext'}, 'Next Page ', arrow);
+    resultHTML += next.outerHTML;
   }
   setResults(resultHTML);
   const paginateNextElement = document.getElementById('paginateNext');
@@ -148,26 +158,29 @@ function paginateNext() {
 }
 
 function addResult(postData) {
-  let postHTML = '<div class="result">';
-  postHTML += '<h2>';
-  if (postData.url) postHTML += '<a href="' + postData.internalURL + '">';
-  postHTML += postData.title;
-  if (postData.url) postHTML += '</a></h2>';
+  const result = createElement('div', {class: 'result'});
+  const title = postData.url
+    ? createElement('a', {href: postData.internalURL}, postData.title)
+    : postData.title;
+  result.append(createElement('h2', {}, title));
   if (postData.image) {
+    let media;
     if (postData.image.endsWith('.mp4')) {
-      postHTML += '<p><video class="result-img" autoplay loop muted><source src="' + postData.image + '" type="video/mp4" /></video></p>';
+      media = createElement('video', {class: 'result-img', autoplay: '', loop: '', muted: ''},
+        createElement('source', {src: postData.image, type: 'video/mp4'}));
     } else {
-      postHTML += '<p><img data-src="' + postData.image + '" class="result-img lazy" /></p>';
+      media = createElement('img', {'data-src': postData.image, class: 'result-img lazy'});
     }
+    result.append(createElement('p', {}, media));
   }
   if (postData.likes) {
-    postHTML += '<p><a href="#" id="likes" class="btn btn-success disabled">';
-    postHTML += postData.likes + ' <span class="glyphicon glyphicon-thumbs-up" aria-hidden="true"></span>';
-    postHTML += '</a></p>';
-    postHTML += '<p><a href="' + postData.url + '">Original</a></p>';
+    const thumbsUp = createElement('span', {class: 'glyphicon glyphicon-thumbs-up', 'aria-hidden': 'true'});
+    const likes = createElement('a', {href: '#', id: 'likes', class: 'btn btn-success disabled'},
+      postData.likes + ' ', thumbsUp);
+    result.append(createElement('p', {}, likes));
+    result.append(createElement('p', {}, createElement('a', {href: postData.url}, 'Original')));
   }
-  postHTML += '</div>';
-  return postHTML;
+  return result.outerHTML;
 }
 addResult = varsnap(addResult); // eslint-disable-line no-func-assign
 
@@ -175,11 +188,12 @@ function stats() {
   return getJSON('/stats.json', {}, false).then((data) => {
     const line = 'Currently indexing ' + data.postCount + ' posts';
     document.getElementById('indexStat').textContent = line;
-    let suggestions = '<span class="suggestion">Try:</span>';
+    const suggestions = [createElement('span', {class: 'suggestion'}, 'Try:')];
     for (const keyword of data.keywords.slice(0, 10)) {
-      suggestions += '<span class="suggestion"><a href="/?query=' + keyword + '" class="btn btn-secondary btn-sm">' + keyword + '</a></span>';
+      const link = createElement('a', {href: '/?query=' + keyword, class: 'btn btn-secondary btn-sm'}, keyword);
+      suggestions.push(createElement('span', {class: 'suggestion'}, link));
     }
-    document.getElementById('suggestions').innerHTML = suggestions;
+    document.getElementById('suggestions').replaceChildren(...suggestions);
   });
 }
 // Cannot serialize and compare axios request
