@@ -91,7 +91,7 @@ function updateResults(query, offset) {
   getJSON('/search', params, true).then((data) => {
     searchCancel = undefined;
     setResults('');
-    saveQuery(query, data);
+    savePagination(data);
     updateURL(query);
     addResults(data);
     window.scrollTo(0, 0);
@@ -102,17 +102,16 @@ function updateResults(query, offset) {
 // Cannot serialize and compare axios request
 // updateResults = varsnap(updateResults);
 
-function saveQuery(query, data) {
+function savePagination(data) {
   const dataElement = document.getElementById('data');
   dataElement.replaceChildren(
-    createElement('input', {type: 'hidden', id: 'query', value: query}),
     createElement('input', {type: 'hidden', id: 'paginateCount', value: data.data.length}),
     createElement('input', {type: 'hidden', id: 'offset', value: data.offset}),
     createElement('input', {type: 'hidden', id: 'totalResults', value: data.totalResults}),
   );
   return dataElement.innerHTML;
 }
-saveQuery = varsnap(saveQuery); // eslint-disable-line no-func-assign
+savePagination = varsnap(savePagination); // eslint-disable-line no-func-assign
 
 function updateURL(query) {
   let url = '/';
