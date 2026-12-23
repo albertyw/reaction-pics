@@ -75,6 +75,16 @@ function createElement(tag, attributes, ...children) {
   return element;
 }
 
+function safeURL(url) {
+  try {
+    const protocol = new URL(url, window.location.href).protocol;
+    if (protocol === 'http:' || protocol === 'https:') return url;
+  } catch {
+    // fall through
+  }
+  return '#';
+}
+
 function setResults(html) {
   document.getElementById('results').innerHTML = html;
 }
@@ -159,16 +169,16 @@ function paginateNext() {
 function addResult(postData) {
   const result = createElement('div', {class: 'result'});
   const title = postData.url
-    ? createElement('a', {href: postData.internalURL}, postData.title)
+    ? createElement('a', {href: safeURL(postData.internalURL)}, postData.title)
     : postData.title;
   result.append(createElement('h2', {}, title));
   if (postData.image) {
     let media;
     if (postData.image.endsWith('.mp4')) {
       media = createElement('video', {class: 'result-img', autoplay: '', loop: '', muted: ''},
-        createElement('source', {src: postData.image, type: 'video/mp4'}));
+        createElement('source', {src: safeURL(postData.image), type: 'video/mp4'}));
     } else {
-      media = createElement('img', {'data-src': postData.image, class: 'result-img lazy'});
+      media = createElement('img', {'data-src': safeURL(postData.image), class: 'result-img lazy'});
     }
     result.append(createElement('p', {}, media));
   }
@@ -177,7 +187,7 @@ function addResult(postData) {
     const likes = createElement('a', {href: '#', id: 'likes', class: 'btn btn-success disabled'},
       postData.likes + ' ', thumbsUp);
     result.append(createElement('p', {}, likes));
-    result.append(createElement('p', {}, createElement('a', {href: postData.url}, 'Original')));
+    result.append(createElement('p', {}, createElement('a', {href: safeURL(postData.url)}, 'Original')));
   }
   return result.outerHTML;
 }
