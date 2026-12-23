@@ -116,7 +116,7 @@ savePagination = varsnap(savePagination); // eslint-disable-line no-func-assign
 function updateURL(query) {
   let url = '/';
   if (query !== undefined && query !== '') {
-    url += '?query=' + query;
+    url += '?query=' + encodeURIComponent(query);
   }
   const urlPath = window.location.pathname.split('/');
   if (urlPath[1] === 'post') {
@@ -189,7 +189,7 @@ function stats() {
     document.getElementById('indexStat').textContent = line;
     const suggestions = [createElement('span', {class: 'suggestion'}, 'Try:')];
     for (const keyword of data.keywords.slice(0, 10)) {
-      const link = createElement('a', {href: '/?query=' + keyword, class: 'btn btn-secondary btn-sm'}, keyword);
+      const link = createElement('a', {href: '/?query=' + encodeURIComponent(keyword), class: 'btn btn-secondary btn-sm'}, keyword);
       suggestions.push(createElement('span', {class: 'suggestion'}, link));
     }
     document.getElementById('suggestions').replaceChildren(...suggestions);
