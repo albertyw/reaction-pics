@@ -128,7 +128,7 @@ func (b Board) MarshalJSON() ([]byte, error) {
 	return json.Marshal(b.Posts)
 }
 
-// FilterBoard returns a new Board with a subset of posts filtered by a string
+// FilterBoard ranks exact titles first, then orders other posts by word distance.
 func (b Board) FilterBoard(queries []string) *Board {
 	b.mut.RLock()
 	defer b.mut.RUnlock()
@@ -136,13 +136,18 @@ func (b Board) FilterBoard(queries []string) *Board {
 		Post
 		distance int
 	}
+	query := strings.Join(queries, " ")
+	posts := []Post{}
 	selectedPosts := []postWithDistance{}
 	for _, post := range b.Posts {
+		if query != "" && strings.EqualFold(post.Title, query) {
+			posts = append(posts, post)
+			continue
+		}
 		distance := multiWordRank(queries, post)
 		selectedPosts = append(selectedPosts, postWithDistance{post, distance})
 	}
 	sort.SliceStable(selectedPosts, func(i, j int) bool { return selectedPosts[i].distance < selectedPosts[j].distance })
-	posts := []Post{}
 	for _, selectedPost := range selectedPosts {
 		posts = append(posts, selectedPost.Post)
 	}
