@@ -65,15 +65,16 @@ steps:
   - name: Deploy
     depends_on:
       - Build Docker Container
-    environment:
-      SSH_KEY:
+    image: appleboy/drone-ssh:1.8.7@sha256:6808cfd71f2f978b6435c080f07d312325ea924b573b3bddb435a1020518d878
+    settings:
+      host: direct.albertyw.com
+      username: albertyw
+      key:
         from_secret: ssh_key
-    image: albertyw/ssh-client:4.1.12
-    commands:
-      - ssh-keyscan direct.albertyw.com >> /root/.ssh/known_hosts
-      - echo "$${SSH_KEY}" > /root/.ssh/id_ed25519
-      - chmod 600 /root/.ssh/id_ed25519
-      - ssh albertyw@direct.albertyw.com reaction-pics/bin/deploy.sh master
+      fingerprint: SHA256:seyCHTXRcOQlFIOSpCRKIEj+K+fgqdsVrb1zZOGb+Ps
+      command_timeout: 30m
+      script:
+        - reaction-pics/bin/deploy.sh master
     when:
       branch:
         - master
