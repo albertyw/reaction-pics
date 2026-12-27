@@ -159,6 +159,16 @@ func (s *HandlerTestSuite) TestSearchHandlerMalformedOffset() {
 	assert.Equal(s.T(), response.Body.String(), "{\"data\":[],\"offset\":0,\"totalResults\":0}")
 }
 
+func (s *HandlerTestSuite) TestSearchHandlerNegativeOffset() {
+	request, err := http.NewRequest("GET", "/search?offset=-1", nil)
+	assert.NoError(s.T(), err)
+
+	response := httptest.NewRecorder()
+	searchHandler(response, request, s.deps)
+	assert.Equal(s.T(), response.Code, 200)
+	assert.Equal(s.T(), response.Body.String(), "{\"data\":[],\"offset\":0,\"totalResults\":0}")
+}
+
 func (s *HandlerTestSuite) TestPostHandlerMalformed() {
 	request, err := http.NewRequest("GET", "/post/asdf", nil)
 	assert.NoError(s.T(), err)

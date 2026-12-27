@@ -73,7 +73,7 @@ func searchHandler(w http.ResponseWriter, r *http.Request, d handlerDeps) {
 	}
 	offsetString := r.URL.Query().Get("offset")
 	offset, err := strconv.Atoi(offsetString)
-	if err != nil {
+	if err != nil || offset < 0 {
 		offset = 0
 	}
 	data := map[string]interface{}{
