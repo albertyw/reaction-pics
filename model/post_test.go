@@ -97,6 +97,22 @@ func TestFilterBoard(t *testing.T) {
 	assert.Equal(t, newBoard.Posts[2].ID, int64(1))
 }
 
+func TestFilterBoardPrioritizesExactTitles(t *testing.T) {
+	longer := Post{Title: "Red fox jumps"}
+	reversed := Post{Title: "Fox red"}
+	word := Post{Title: "Red"}
+	phrase := Post{Title: "Red Fox"}
+	typo := Post{Title: "Red box"}
+	upper := Post{Title: "RED FOX"}
+	board := NewBoard([]Post{longer, reversed, word, phrase, typo, upper})
+
+	result := board.FilterBoard([]string{"red"})
+	assert.Equal(t, []Post{word, longer, reversed, phrase, typo, upper}, result.Posts)
+
+	result = board.FilterBoard([]string{"red", "fox"})
+	assert.Equal(t, []Post{phrase, upper, longer, reversed, typo, word}, result.Posts)
+}
+
 func TestMultiWordRank(t *testing.T) {
 	assert.Equal(t, multiWordRank([]string{"title1"}, Post{Title: "title1"}), 0)
 	assert.Equal(t, multiWordRank([]string{"title1"}, Post{Title: "title1 title2"}), 0)
