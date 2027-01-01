@@ -17,6 +17,9 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	// The Rollbar client is shared across all runs of the suite.
+	rollbar.SetEnabled(false)
+	rollbar.Close()
 	goleak.VerifyTestMain(m)
 }
 
@@ -28,10 +31,6 @@ type HandlerTestSuite struct {
 
 func TestHandlerTestSuite(t *testing.T) {
 	suite.Run(t, new(HandlerTestSuite))
-}
-
-func (s *HandlerTestSuite) TearDownSuite() {
-	rollbar.Close()
 }
 
 func (s *HandlerTestSuite) SetupTest() {
