@@ -21,7 +21,7 @@ webpack: node_modules
 test: bins
 	./bin/test.sh
 	pnpm test
-	git ls-files | grep -e \.sh$ | xargs shellcheck --exclude=SC1091
+	git ls-files | grep -e '\.sh$$' | xargs shellcheck --exclude=SC1091
 
 .PHONY:serve
 serve: webpack bins
