@@ -252,11 +252,7 @@ func securityHandler(w http.ResponseWriter, r *http.Request, d handlerDeps) {
 	}
 }
 
-// Run starts up the HTTP server
-func Run(logger *zap.Logger) {
-	board := model.InitializeBoard()
-	address := net.JoinHostPort("", os.Getenv("PORT"))
-	logger.Info("server listening", zap.String("address", address))
+func newMux(board *model.Board, logger *zap.Logger) *http.ServeMux {
 	generator := newHandlerGenerator(board, logger)
 	mux := http.NewServeMux()
 	mux.Handle("GET /", generator.newHandler(indexHandler))
@@ -269,7 +265,15 @@ func Run(logger *zap.Logger) {
 	mux.Handle("GET /stats.json", generator.newHandler(statsHandler))
 	mux.Handle("GET /sitemap.xml", generator.newHandler(sitemapHandler))
 	mux.Handle("GET /static/", generator.newHandler(staticHandler))
-	err := http.ListenAndServe(address, mux)
+	return mux
+}
+
+// Run starts up the HTTP server
+func Run(logger *zap.Logger) {
+	board := model.InitializeBoard()
+	address := net.JoinHostPort("", os.Getenv("PORT"))
+	logger.Info("server listening", zap.String("address", address))
+	err := http.ListenAndServe(address, newMux(board, logger))
 	if err != nil {
 		logger.Error("cannot run http server", zap.Error(err))
 		rollbar.Error(rollbar.ERR, err)
